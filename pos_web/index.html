@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blitzcrank's CompShop (Web)</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1>Blitzcrank's CompShop</h1>
+    <nav class="role-tabs">
+      <button class="role-btn active" data-role="cashier">Cashier</button>
+      <button class="role-btn" data-role="admin">Admin</button>
+      <button class="role-btn" data-role="technical">Technical</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- CASHIER VIEW -->
+    <div id="cashier-view" class="role-view">
+      <!-- POS -->
+      <section id="tab-pos" class="tab active">
+        <div class="pos-layout">
+          <div class="catalog card">
+            <div class="card-header">
+              <h2>Product Selection</h2>
+              <div class="filters">
+                <label>Category <select id="pos-category"></select></label>
+                <label class="grow">Search <input id="pos-search" placeholder="Search by name or SKU"></label>
+                <label>Barcode <input id="pos-barcode" placeholder="Scan or type SKU and Enter"></label>
+              </div>
+            </div>
+            <div id="products-grid" class="grid"></div>
+          </div>
+
+          <aside class="cart card">
+            <div class="card-header"><h2>Shopping Cart</h2></div>
+            <div class="cart-body">
+              <table class="cart-table">
+                <thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Total</th><th></th></tr></thead>
+                <tbody id="cart-rows"></tbody>
+              </table>
+            </div>
+            <div class="totals">
+              <div class="line"><span>Subtotal</span><span id="t-subtotal">₱0.00</span></div>
+              <div class="line"><span>Discount</span><span id="t-discount">₱0.00</span></div>
+              <div class="line"><span>Tax (12%)</span><span id="t-tax">₱0.00</span></div>
+              <div class="line grand"><span>TOTAL</span><span id="t-grand">₱0.00</span></div>
+            </div>
+            <div class="discount-row">
+              <input id="discount-code" placeholder="Discount code (VIP10, WELCOME5, SALE20)">
+              <button id="btn-apply-discount" class="btn">Apply</button>
+            </div>
+            <div class="pay-actions">
+              <button id="btn-pay-cash" class="btn-large">Cash Payment</button>
+              <button id="btn-pay-card" class="btn-large">Card Payment</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Service Tickets (Cashier - READ ONLY) -->
+      <section id="tab-service" class="tab">
+        <div class="service-layout">
+          <div class="card">
+            <div class="card-header"><h2>Create Service Ticket</h2></div>
+            <div class="form">
+              <label>Customer Name <input id="cust-name"></label>
+              <label>Device <input id="device"></label>
+              <label>Issue <textarea id="issue" rows="3"></textarea></label>
+              <label>Technician <select id="technician"></select></label>
+              <button id="btn-create-ticket" class="btn primary">Create Ticket</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2>Active Tickets</h2></div>
+            <div class="table-wrap">
+              <table class="data-table" id="tickets-table">
+                <thead><tr><th>ID</th><th>Customer</th><th>Device</th><th>Status</th><th>Technician</th><th>Created</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="actions">
+              <span class="muted">Ticket updates are managed in the <strong>Technical</strong> tab.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Invoices (Cashier) -->
+      <section id="tab-invoices" class="tab">
+        <div class="card">
+          <div class="card-header">
+            <h2>Invoices</h2>
+            <div class="filters">
+              <label>Search # <input id="inv-q" placeholder="e.g. INV-000123"></label>
+              <label>From <input id="inv-start" type="date"></label>
+              <label>To <input id="inv-end" type="date"></label>
+              <button id="inv-refresh" class="btn">Refresh</button>
+              <button id="inv-export" class="btn">Export CSV</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="inv-table">
+              <thead><tr><th>#</th><th>Date</th><th style="text-align:right;">Total</th><th>Actions</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div><!-- /cashier-view -->
+
+    <!-- ADMIN VIEW -->
+    <div id="admin-view" class="role-view" hidden>
+      <section id="tab-products" class="tab">
+        <div class="card">
+          <div class="card-header">
+            <h2>Inventory</h2>
+            <div class="filters">
+              <label>Category <select id="catalog-category"></select></label>
+              <button id="btn-open-add" class="btn primary">Add Product</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="products-table">
+              <thead><tr><th>SKU</th><th>Name</th><th>Description</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-inventory" class="tab">
+        <div class="card">
+        </div>
+      </section>
+    </div><!-- /admin-view -->
+
+    <!-- TECH VIEW -->
+    <div id="tech-view" class="role-view" hidden>
+      <section id="tab-tech" class="tab active">
+        <div class="card">
+          <div class="card-header"><h2>Service Tickets (Technical)</h2></div>
+          <div class="table-wrap">
+            <table class="data-table" id="tech-tickets-table">
+              <thead><tr><th>ID</th><th>Customer</th><th>Device</th><th>Status</th><th>Technician</th><th>Created</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="actions">
+            <label>Update Status
+              <select id="tech-ticket-status">
+                <option value="">—</option>
+                <option>queued</option><option>diagnosing</option><option>repairing</option><option>ready</option><option>closed</option>
+              </select>
+            </label>
+            <button id="btn-tech-update-status" class="btn">Update</button>
+            <button id="btn-tech-done" class="btn primary">Service done</button>
+          </div>
+        </div>
+      </section>
+    </div><!-- /tech-view -->
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <!-- Receipt Modal -->
+  <div id="receipt-modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-dialog">
+      <div class="modal-header"><h3>Receipt</h3><button class="icon-btn" data-close>✕</button></div>
+      <div class="modal-body">
+        <div class="receipt-header"><div id="rcpt-invoice"></div><div id="rcpt-date" class="muted"></div></div>
+        <div class="receipt-lines" id="rcpt-lines"></div>
+        <div class="receipt-totals">
+          <div><span>Subtotal</span><span id="rcpt-subtotal">₱0.00</span></div>
+          <div><span>Discount</span><span id="rcpt-discount">₱0.00</span></div>
+          <div><span>Tax</span><span id="rcpt-tax">₱0.00</span></div>
+          <div class="grand"><span>Total</span><span id="rcpt-total">₱0.00</span></div>
+          <div id="rcpt-change-wrap" style="display:none;"><span>Change</span><span id="rcpt-change">₱0.00</span></div>
+        </div>
+      </div>
+      <div class="modal-actions"><button class="btn" data-close>Close</button><button id="rcpt-print" class="btn primary">Print</button></div>
+    </div>
+  </div>
+
+  <!-- Add Product Modal -->
+  <div id="add-product-modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-dialog" style="width:min(640px,92vw)">
+      <div class="modal-header"><h3>Add Product</h3><button class="icon-btn" data-close>✕</button></div>
+      <div class="modal-body">
+        <div class="form two-col">
+          <label>SKU <input id="add-sku" placeholder="e.g. 900-1G136-2530-000"></label>
+          <label>Category <select id="add-category"></select></label>
+          <label class="full">Name <input id="add-name" placeholder="Product name"></label>
+          <label class="full">Description <textarea id="add-description" rows="3" placeholder="Short description"></textarea></label>
+          <label>Price (PHP) <input id="add-price" type="number" min="0" step="0.01" placeholder="0.00"></label>
+          <label>Stock Qty <input id="add-stock" type="number" min="0" step="1" placeholder="0"></label>
+          <label class="full"><input id="add-active" type="checkbox" checked> Active</label>
+        </div>
+        <p id="add-hint" class="hint muted"></p>
+      </div>
+      <div class="modal-actions"><button class="btn" data-close>Cancel</button><button id="btn-add-save" class="btn primary">Save Product</button></div>
+    </div>
+  </div>
+
+  <!-- Admin Login Modal -->
+  <div id="admin-login-modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-dialog" style="width:min(420px,92vw)">
+      <div class="modal-header"><h3>Admin Login</h3><button class="icon-btn" data-close>✕</button></div>
+      <div class="modal-body">
+        <div class="form">
+          <label>Username <input id="admin-username" autocomplete="username" value="admin"></label>
+          <label>Password <input id="admin-password" type="password" autocomplete="current-password"></label>
+          <p id="admin-login-hint" class="hint muted"></p>
+        </div>
+      </div>
+      <div class="modal-actions"><button class="btn" data-close>Cancel</button><button id="btn-admin-login" class="btn primary">Login</button></div>
+    </div>
+  </div>
+
+  <!-- Adjust Stock Modal -->
+  <div id="stock-modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-dialog" style="width:min(420px,92vw)">
+      <div class="modal-header"><h3>Adjust Stock</h3><button class="icon-btn" data-close>✕</button></div>
+      <div class="modal-body">
+        <div class="form">
+          <div class="muted" id="stock-product-name"></div>
+          <label>Current Stock <input id="stock-current" type="number" readonly></label>
+          <label>Quantity to Add <input id="stock-delta" type="number" step="1" min="1" value="1"></label>
+          <p id="stock-hint" class="hint muted"></p>
+        </div>
+      </div>
+      <div class="modal-actions"><button class="btn" data-close>Cancel</button><button id="btn-stock-save" class="btn success">Add</button></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
